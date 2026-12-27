@@ -2,6 +2,7 @@
 # Rechnet die BTC-5m-Kombis wie im Backtest (kombi_tp.py) und meldet sie per Telegram.
 # Alarm:  BUY  Hammer + Sweep        15–22 Uhr Berlin
 #         SELL rot + Decke + VWAP    22–24 Uhr Berlin (Nacht-Test bis 24.01.2027)
+# Extra: Gold-Filter 09:05 (Asien < -0,5 %) und 15:05 (London > +0,5 %), Wochen-Bilanz So ab 18 Uhr.
 # Journal: alle Kombi-Signale 07–24 Uhr werden notiert und automatisch ausgewertet (TP 2R / SL 1,5 ATR / 4h Zeit-Stop).
 import json, os, sys, time, datetime as dt, urllib.request, urllib.parse, bisect
 
@@ -140,6 +141,39 @@ def nachricht(s):
             f"1h-Trend: {'mit ✅' if s['trend'] else 'dagegen ⚠️'}\n\n"
             f"SL + TP sofort setzen. Entry verpasst = loslassen.\nNur Papier! Keine Anlageberatung.")
 
+# ---------- Wochen-Bilanz ----------
+def bilanz(st, jetzt):
+    def zeile(lst):
+        if not lst: return "keine"
+        tp = sum(1 for x in lst if x["ergebnis"] == "TP"); r = sum(x["R"] for x in lst)
+        return f"{len(lst)} Signale · {tp} TP · {round(tp / len(lst) * 100)} % · <b>{r:+.1f}R</b>"
+    f = st["fertig"]; woche = [x for x in f if x["t"] >= jetzt - 7 * 86400000]
+    def teil(lst):
+        buy = [x for x in lst if x["seite"] == "BUY" and x["alarm"]]
+        sell = [x for x in lst if x["seite"] == "SELL" and x["alarm"]]
+        rest = [x for x in lst if not x["alarm"]]
+        return f"🟢 BUY 15–22: {zeile(buy)}\n🔴🌙 SELL 22–24: {zeile(sell)}\n📒 außerhalb Alarmzeit: {zeile(rest)}"
+    return (f"📊 <b>Wochen-Bilanz Kombi-Wächter</b>\n\n<b>Letzte 7 Tage</b>\n{teil(woche)}\n\n<b>Seit Start 27.12.</b>\n{teil(f)}\n\n"
+            f"Noch offen: {len(st['offen'])}\n(1R = 100 $ Risiko · nur Papier · Keine Anlageberatung)")
+
+# ---------- Gold (Yahoo GC=F, Fallback PAXG) ----------
+def gold_session(tag, s_h, e_h):
+    bars = []
+    try:
+        req = urllib.request.Request("https://query1.finance.yahoo.com/v8/finance/chart/GC=F?interval=5m&range=5d",
+                                     headers={"User-Agent": "Mozilla/5.0"})
+        r = json.loads(urllib.request.urlopen(req, timeout=20).read())["chart"]["result"][0]
+        q = r["indicators"]["quote"][0]
+        bars = [(ts * 1000, o, c) for ts, o, c in zip(r["timestamp"], q["open"], q["close"]) if o and c]
+    except Exception as e:
+        print("Yahoo Fehler:", type(e).__name__)
+    if not bars:
+        url = "https://data-api.binance.vision/api/v3/klines?symbol=PAXGUSDT&interval=5m&limit=500"
+        bars = [(x[0], float(x[1]), float(x[4])) for x in json.loads(urllib.request.urlopen(url, timeout=20).read())]
+    sel = [b for b in bars if berlin(b[0]).date() == tag and s_h <= berlin(b[0]).hour < e_h]
+    if len(sel) < 12: return None
+    return (sel[-1][2] - sel[0][1]) / sel[0][1] * 100
+
 # ---------- Hauptlauf ----------
 def main():
     k = hole_lang("5m", 1000 + BACKTEST_TAGE * 288)
@@ -173,6 +207,33 @@ def main():
             sende(f"{icon} Papier {s['seite']} von {berlin(s['t'] + 300000).strftime('%d.%m %H:%M')} (Entry {zahl(s['E'])}): "
                   f"<b>{erg}</b> {r:+.1f}R")
     st["offen"] = rest
+    jb = berlin(jetzt)
+    # --- Wochen-Bilanz: Sonntag ab 18 Uhr, 1x ---
+    if (jb.weekday() == 6 and jb.hour >= 18 and st.get("letzte_bilanz") != jb.strftime("%Y-%m-%d")) or os.environ.get("BILANZ_TEST") == "1":
+        sende(bilanz(st, jetzt))
+        if os.environ.get("BILANZ_TEST") != "1": st["letzte_bilanz"] = jb.strftime("%Y-%m-%d")
+    # --- Gold-Filter (Ahmeds Regel seit 27.12.2026), Mo–Fr ---
+    if jb.weekday() < 5 or os.environ.get("GOLD_TEST"):
+        for name, s_h, e_h, ab, bis, grenze in (("Asien", 1, 9, (9, 5), (11, 0), -0.5), ("London", 9, 15, (15, 5), (17, 0), 0.5)):
+            key = "gold_" + name + "_" + jb.strftime("%Y-%m-%d")
+            zeit_ok = ab <= (jb.hour, jb.minute) < bis
+            if os.environ.get("GOLD_TEST") == name: zeit_ok = True
+            if not zeit_ok or st.get(key): continue
+            try:
+                p = gold_session(jb.date(), s_h, e_h)
+            except Exception as e:
+                print("Gold-Daten Fehler:", type(e).__name__); continue
+            if p is None: continue
+            print(f"Gold {name}: {p:+.2f} %")
+            st[key] = round(p, 2)
+            if name == "Asien" and p < grenze:
+                sende(f"🥇⚠️ <b>Gold-Filter</b>\nAsien-Session (01–09): <b>{p:+.2f} %</b>\n→ heute in London (09–15) <b>keine Gold-Longs</b>.\n"
+                      f"(Backtest: London fiel danach 59 % statt 53 %)\nKeine Anlageberatung.")
+            if name == "London" and p > grenze:
+                sende(f"🥇⚠️ <b>Gold-Filter</b>\nLondon-Session (09–15): <b>{p:+.2f} %</b>\n→ heute in New York (15–22) <b>keine Gold-Longs jagen</b>.\n"
+                      f"(Backtest: NY fiel danach 59 % statt 53 %)\nKeine Anlageberatung.")
+        for k_ in [k_ for k_ in st if k_.startswith("gold_") and k_[-10:] < (jb - dt.timedelta(days=7)).strftime("%Y-%m-%d")]:
+            del st[k_]
     if TEST:
         f = st["fertig"]; tp = sum(1 for x in f if x["ergebnis"] == "TP")
         sende(f"🔧 Test: Kombi-Wächter läuft ✅\nBTC {zahl(K['c'][-1])}\nJournal: {len(f)} fertig ({tp} TP), {len(rest)} offen.")
