@@ -1,6 +1,18 @@
 {
- "letzte_kerze": 1798405200000,
- "offen": [],
+ "letzte_kerze": 1798405500000,
+ "offen": [
+  {
+   "t": 1798405500000,
+   "seite": "BUY",
+   "muster": "Hammer + Sweep",
+   "E": 49795.4,
+   "sl": 49634.75948285336,
+   "tp": 50116.68103429328,
+   "alarm": false,
+   "trend": true,
+   "gemeldet": false
+  }
+ ],
  "fertig": [],
  "letzte_bilanz": "2026-12-27"
 }
