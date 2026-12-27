@@ -1,32 +1,57 @@
 name: Kombi-Waechter
+# GitHub startet geplante Laeufe oft spaet oder gar nicht. Deshalb: EIN Lauf bleibt wach und prueft
+# selbst alle 5 Minuten (Schleife), bis ~00:05 Uhr Berlin oder 5h40m um sind; dann startet er sich neu.
+# Die Cron-Zeilen sind nur Anstoesser (falls die Kette mal reisst).
 on:
   schedule:
-    - cron: "*/5 13-22 * * *"   # UTC = 14-24 Uhr Berlin (Winter) / 15-01 Uhr (Sommer)
+    - cron: "0,30 13-21 * * *"
     - cron: "5,15,30 7,8 * * 1-5"   # Gold-Asien-Filter ~09:05 Berlin
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Testnachricht senden"
+        type: boolean
+        default: false
 permissions:
   contents: write
+  actions: write
 concurrency:
   group: waechter
   cancel-in-progress: false
 jobs:
   lauf:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Kombis pruefen
+      - name: Waechter-Schleife
         env:
           TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
           CHAT_ID: ${{ secrets.CHAT_ID }}
-          TEST_MODUS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
-        run: python kombi.py
-      - name: Journal speichern
+          GH_TOKEN: ${{ github.token }}
+          TEST_FLAG: ${{ inputs.test && '1' || '0' }}
         run: |
           git config user.name "kombi-waechter"
           git config user.email "actions@users.noreply.github.com"
-          git add state.json
-          git diff --cached --quiet || (git commit -m "Journal" && git pull --rebase && git push)
+          start=$(date +%s)
+          erste=1
+          while true; do
+            if [ "$erste" = "1" ] && [ "$TEST_FLAG" = "1" ]; then export TEST_MODUS=1; else export TEST_MODUS=0; fi
+            erste=0
+            python kombi.py || echo "kombi.py Fehler"
+            git add state.json
+            git diff --cached --quiet || (git commit -q -m "Journal" && (git pull -q --rebase || true) && git push -q || echo "push Fehler")
+            # Berlin-Stunde (Winter UTC+1, Sommer UTC+2 grob ueber TZ)
+            std=$(TZ=Europe/Berlin date +%H); min=$(TZ=Europe/Berlin date +%M)
+            lauf=$(( $(date +%s) - start ))
+            # Ende des Tages: nach 00:05 bis 08:59 Uhr Berlin nicht weiter laufen
+            if [ "$std" -lt 9 ] && ! { [ "$std" = "00" ] && [ "$min" -lt 5 ]; }; then echo "Nachtruhe"; break; fi
+            if [ $lauf -gt 20400 ]; then
+              echo "Zeitlimit -> starte Nachfolger"; gh workflow run waechter.yml -R "$GITHUB_REPOSITORY" || true; break
+            fi
+            # bis zur naechsten 5-Minuten-Marke + 40 s warten
+            jetzt=$(date +%s); naechste=$(( (jetzt / 300 + 1) * 300 + 40 )); sleep $(( naechste - jetzt ))
+          done
