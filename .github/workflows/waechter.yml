@@ -1,0 +1,31 @@
+name: Kombi-Waechter
+on:
+  schedule:
+    - cron: "*/5 13-22 * * *"   # UTC = 14-24 Uhr Berlin (Winter) / 15-01 Uhr (Sommer)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: waechter
+  cancel-in-progress: false
+jobs:
+  lauf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Kombis pruefen
+        env:
+          TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT_ID: ${{ secrets.CHAT_ID }}
+          TEST_MODUS: ${{ github.event_name == 'workflow_dispatch' && '1' || '0' }}
+        run: python kombi.py
+      - name: Journal speichern
+        run: |
+          git config user.name "kombi-waechter"
+          git config user.email "actions@users.noreply.github.com"
+          git add state.json
+          git diff --cached --quiet || (git commit -m "Journal" && git pull --rebase && git push)
