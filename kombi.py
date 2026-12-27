@@ -121,7 +121,7 @@ def auswerten(s, K):
 # ---------- Telegram ----------
 def zahl(x): return f"{x:,.0f}".replace(",", ".")
 def sende(text):
-    tok = os.environ.get("TELEGRAM_TOKEN"); cid = os.environ.get("CHAT_ID")
+    tok = (os.environ.get("TELEGRAM_TOKEN") or "").strip(); cid = (os.environ.get("CHAT_ID") or "").strip()
     if not tok or not cid or BACKTEST_TAGE:
         print("[nicht gesendet]\n" + text); return
     data = urllib.parse.urlencode({"chat_id": cid, "text": text, "parse_mode": "HTML"}).encode()
