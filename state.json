@@ -1,6 +1,7 @@
 {
- "letzte_kerze": 1798406100000,
- "offen": [
+ "letzte_kerze": 1798406400000,
+ "offen": [],
+ "fertig": [
   {
    "t": 1798405500000,
    "seite": "BUY",
@@ -10,9 +11,10 @@
    "tp": 50116.68103429328,
    "alarm": false,
    "trend": true,
-   "gemeldet": false
+   "gemeldet": false,
+   "ergebnis": "SL",
+   "R": -1.0
   }
  ],
- "fertig": [],
  "letzte_bilanz": "2026-12-27"
 }
