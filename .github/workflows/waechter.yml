@@ -1,6 +1,6 @@
 name: Kombi-Waechter
 # GitHub startet geplante Laeufe oft spaet oder gar nicht. Deshalb: EIN Lauf bleibt wach und prueft
-# selbst alle 5 Minuten (Schleife), bis ~00:05 Uhr Berlin oder 5h40m um sind; dann startet er sich neu.
+# selbst alle 5 Minuten (Schleife), nachts 00:05-07:00 schlaeft er nur; nach 5h40m startet er seinen Nachfolger.
 # Die Cron-Zeilen sind nur Anstoesser (falls die Kette mal reisst).
 on:
   schedule:
@@ -39,16 +39,20 @@ jobs:
           start=$(date +%s)
           erste=1
           while true; do
-            if [ "$erste" = "1" ] && [ "$TEST_FLAG" = "1" ]; then export TEST_MODUS=1; else export TEST_MODUS=0; fi
-            erste=0
-            python kombi.py || echo "kombi.py Fehler"
-            git add state.json
-            git diff --cached --quiet || (git commit -q -m "Journal" && (git pull -q --rebase || true) && git push -q || echo "push Fehler")
-            # Berlin-Stunde (Winter UTC+1, Sommer UTC+2 grob ueber TZ)
+            # Berlin-Zeit (TZ beachtet Sommer/Winter)
             std=$(TZ=Europe/Berlin date +%H); min=$(TZ=Europe/Berlin date +%M)
+            # Nachtschlaf 00:05-06:59 Berlin: nicht pruefen, aber wach bleiben (kein Abbruch mehr,
+            # damit wir morgens nicht vom unzuverlaessigen GitHub-Zeitplan abhaengen)
+            if [ "$std" -lt 7 ] && ! { [ "$std" = "00" ] && [ "$min" -lt 5 ]; }; then
+              echo "Nachtschlaf $std:$min"
+            else
+              if [ "$erste" = "1" ] && [ "$TEST_FLAG" = "1" ]; then export TEST_MODUS=1; else export TEST_MODUS=0; fi
+              erste=0
+              python kombi.py || echo "kombi.py Fehler"
+              git add state.json
+              git diff --cached --quiet || (git commit -q -m "Journal" && (git pull -q --rebase || true) && git push -q || echo "push Fehler")
+            fi
             lauf=$(( $(date +%s) - start ))
-            # Ende des Tages: nach 00:05 bis 08:59 Uhr Berlin nicht weiter laufen
-            if [ "$std" -lt 9 ] && ! { [ "$std" = "00" ] && [ "$min" -lt 5 ]; }; then echo "Nachtruhe"; break; fi
             if [ $lauf -gt 20400 ]; then
               echo "Zeitlimit -> starte Nachfolger"; gh workflow run waechter.yml -R "$GITHUB_REPOSITORY" || true; break
             fi
