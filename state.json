@@ -1,5 +1,5 @@
 {
- "letzte_kerze": 1798412400000,
+ "letzte_kerze": 1798449900000,
  "offen": [],
  "fertig": [
   {
@@ -14,7 +14,21 @@
    "gemeldet": false,
    "ergebnis": "SL",
    "R": -1.0
+  },
+  {
+   "t": 1798440000000,
+   "seite": "BUY",
+   "muster": "Hammer + Sweep",
+   "E": 48261.2,
+   "sl": 48133.80514487881,
+   "tp": 48515.989710242364,
+   "alarm": false,
+   "trend": true,
+   "gemeldet": false,
+   "ergebnis": "SL",
+   "R": -1.0
   }
  ],
- "letzte_bilanz": "2026-12-27"
+ "letzte_bilanz": "2026-12-27",
+ "gold_Asien_2026-12-28": -0.79
 }
