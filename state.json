@@ -1,5 +1,5 @@
 {
- "letzte_kerze": 1798571700000,
+ "letzte_kerze": 1798572000000,
  "offen": [
   {
    "t": 1798568400000,
@@ -8,6 +8,17 @@
    "E": 47922.88,
    "sl": 47728.029943101224,
    "tp": 48312.58011379754,
+   "alarm": true,
+   "trend": false,
+   "gemeldet": true
+  },
+  {
+   "t": 1798572000000,
+   "seite": "BUY",
+   "muster": "Hammer + Sweep",
+   "E": 47863.92,
+   "sl": 47708.68046302931,
+   "tp": 48174.39907394137,
    "alarm": true,
    "trend": false,
    "gemeldet": true
