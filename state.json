@@ -1,5 +1,5 @@
 {
- "letzte_kerze": 1798581300000,
+ "letzte_kerze": 1798581600000,
  "offen": [
   {
    "t": 1798568400000,
@@ -8,17 +8,6 @@
    "E": 47922.88,
    "sl": 47728.029943101224,
    "tp": 48312.58011379754,
-   "alarm": true,
-   "trend": false,
-   "gemeldet": true
-  },
-  {
-   "t": 1798572000000,
-   "seite": "BUY",
-   "muster": "Hammer + Sweep",
-   "E": 47863.92,
-   "sl": 47708.68046302931,
-   "tp": 48174.39907394137,
    "alarm": true,
    "trend": false,
    "gemeldet": true
@@ -50,6 +39,19 @@
    "gemeldet": false,
    "ergebnis": "SL",
    "R": -1.0
+  },
+  {
+   "t": 1798572000000,
+   "seite": "BUY",
+   "muster": "Hammer + Sweep",
+   "E": 47863.92,
+   "sl": 47708.68046302931,
+   "tp": 48174.39907394137,
+   "alarm": true,
+   "trend": false,
+   "gemeldet": true,
+   "ergebnis": "TP",
+   "R": 2.0
   }
  ],
  "letzte_bilanz": "2026-12-27",
