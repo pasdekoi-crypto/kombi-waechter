@@ -1,6 +1,18 @@
 {
- "letzte_kerze": 1798756800000,
- "offen": [],
+ "letzte_kerze": 1798757100000,
+ "offen": [
+  {
+   "t": 1798757100000,
+   "seite": "SELL",
+   "muster": "Hammer an der Decke, unter VWAP",
+   "E": 49666.98,
+   "sl": 49787.50499798351,
+   "tp": 49425.93000403299,
+   "alarm": true,
+   "trend": false,
+   "gemeldet": true
+  }
+ ],
  "fertig": [
   {
    "t": 1798405500000,
