@@ -1,5 +1,5 @@
 {
- "letzte_kerze": 1798725300000,
+ "letzte_kerze": 1798725600000,
  "offen": [],
  "fertig": [
   {
@@ -62,5 +62,6 @@
  "gold_London_2026-12-29": -0.6,
  "gold_Asien_2026-12-30": 0.5,
  "gold_London_2026-12-30": -0.69,
- "gold_Asien_2026-12-31": 1.04
+ "gold_Asien_2026-12-31": 1.04,
+ "gold_London_2026-12-31": 0.08
 }
