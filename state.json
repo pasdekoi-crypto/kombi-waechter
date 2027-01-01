@@ -1,18 +1,6 @@
 {
- "letzte_kerze": 1798757700000,
- "offen": [
-  {
-   "t": 1798757100000,
-   "seite": "SELL",
-   "muster": "Hammer an der Decke, unter VWAP",
-   "E": 49666.98,
-   "sl": 49787.50499798351,
-   "tp": 49425.93000403299,
-   "alarm": true,
-   "trend": false,
-   "gemeldet": true
-  }
- ],
+ "letzte_kerze": 1798782900000,
+ "offen": [],
  "fertig": [
   {
    "t": 1798405500000,
@@ -91,6 +79,19 @@
    "gemeldet": true,
    "ergebnis": "SL",
    "R": -1.0
+  },
+  {
+   "t": 1798757100000,
+   "seite": "SELL",
+   "muster": "Hammer an der Decke, unter VWAP",
+   "E": 49666.98,
+   "sl": 49787.50499798351,
+   "tp": 49425.93000403299,
+   "alarm": true,
+   "trend": false,
+   "gemeldet": true,
+   "ergebnis": "TP",
+   "R": 2.0
   }
  ],
  "letzte_bilanz": "2026-12-27",
