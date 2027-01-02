@@ -1,15 +1,15 @@
 {
- "letzte_kerze": 1798882200000,
+ "letzte_kerze": 1798882500000,
  "offen": [
   {
-   "t": 1798876200000,
-   "seite": "BUY",
-   "muster": "Hammer + Sweep",
-   "E": 46787.53,
-   "sl": 46645.30869453368,
-   "tp": 47071.97261093262,
+   "t": 1798882500000,
+   "seite": "SELL",
+   "muster": "Engulfing an der Decke, unter VWAP",
+   "E": 46995.75,
+   "sl": 47119.50607622474,
+   "tp": 46748.237847550525,
    "alarm": false,
-   "trend": false,
+   "trend": true,
    "gemeldet": false
   }
  ],
@@ -102,6 +102,19 @@
    "alarm": true,
    "trend": false,
    "gemeldet": true,
+   "ergebnis": "TP",
+   "R": 2.0
+  },
+  {
+   "t": 1798876200000,
+   "seite": "BUY",
+   "muster": "Hammer + Sweep",
+   "E": 46787.53,
+   "sl": 46645.30869453368,
+   "tp": 47071.97261093262,
+   "alarm": false,
+   "trend": false,
+   "gemeldet": false,
    "ergebnis": "TP",
    "R": 2.0
   }
