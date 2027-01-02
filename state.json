@@ -1,18 +1,6 @@
 {
- "letzte_kerze": 1798884600000,
- "offen": [
-  {
-   "t": 1798882500000,
-   "seite": "SELL",
-   "muster": "Engulfing an der Decke, unter VWAP",
-   "E": 46995.75,
-   "sl": 47119.50607622474,
-   "tp": 46748.237847550525,
-   "alarm": false,
-   "trend": true,
-   "gemeldet": false
-  }
- ],
+ "letzte_kerze": 1798884900000,
+ "offen": [],
  "fertig": [
   {
    "t": 1798405500000,
@@ -117,6 +105,19 @@
    "gemeldet": false,
    "ergebnis": "TP",
    "R": 2.0
+  },
+  {
+   "t": 1798882500000,
+   "seite": "SELL",
+   "muster": "Engulfing an der Decke, unter VWAP",
+   "E": 46995.75,
+   "sl": 47119.50607622474,
+   "tp": 46748.237847550525,
+   "alarm": false,
+   "trend": true,
+   "gemeldet": false,
+   "ergebnis": "SL",
+   "R": -1.0
   }
  ],
  "letzte_bilanz": "2026-12-27",
